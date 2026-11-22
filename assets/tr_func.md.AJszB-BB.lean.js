@@ -1,0 +1,1 @@
+import{_ as a,o,c as t,a6 as l}from"./chunks/framework.Bar_lFlk.js";const g=JSON.parse('{"title":"3. 功能介绍","description":"","frontmatter":{},"headers":[],"relativePath":"tr/func.md","filePath":"tr/func.md"}'),s={name:"tr/func.md"};function n(c,e,i,d,p,r){return o(),t("div",null,[...e[0]||(e[0]=[l("",87)])])}const h=a(s,[["render",n]]);export{g as __pageData,h as default};
