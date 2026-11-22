@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const searchZh = {
   translations: {
@@ -21,11 +22,14 @@ const searchZh = {
   }
 }
 
-export default defineConfig({
+export default withMermaid(defineConfig({
   title: 'BedrockDev',
   description: 'Trapdoor & BedrockMap 文档',
-  // bm 教程暂未上线，先不构建（源文件保留在 bm/guide/）
-  srcExclude: ['bm/guide/**'],
+  vite: {
+    optimizeDeps: {
+      include: ['mermaid']
+    }
+  },
   // 顶层 themeConfig 是所有语言共用的默认值，会被各 locale 覆盖
   themeConfig: {
     logo: '/imgs/logo.svg',
@@ -103,7 +107,10 @@ export default defineConfig({
       description: 'Trapdoor and BedrockMap documentation',
       themeConfig: {
         i18nRouting: false,
-        nav: [{ text: 'BedrockMap', link: '/en/bm/' }],
+        nav: [
+          { text: 'BedrockMap', link: '/en/bm/' },
+          { text: 'Tutorials', link: '/en/bm/guide/' }
+        ],
         outline: {
           level: [2, 3],
           label: 'On this page'
@@ -120,4 +127,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))

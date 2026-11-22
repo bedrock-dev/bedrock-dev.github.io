@@ -1,45 +1,95 @@
 <script setup>
 import { computed } from "vue";
-import { Content, useData } from "vitepress";
+import { Content, useData, useRoute } from "vitepress";
 import BmNav from "./BmNav.vue";
 
-const { frontmatter } = useData();
+const { frontmatter, localeIndex } = useData();
+const route = useRoute();
 const prev = computed(() => frontmatter.value.prev);
 const next = computed(() => frontmatter.value.next);
+const isEn = computed(() => localeIndex.value !== "root");
 
-const navLinks = [
-  { text: "主页", href: "/bm/" },
-  { text: "平台", href: "/bm/#platforms" },
-  { text: "教程列表", href: "/bm/guide/" },
-  { text: "快捷键", href: "/bm/#shortcuts" },
-  {
-    text: "源码",
-    href: "https://github.com/bedrock-dev/BedrockMap",
-    external: true,
-  },
-];
+const t = computed(() =>
+  isEn.value
+    ? {
+        cta: "Download",
+        lang: "中文",
+        back: "← Back to tutorials",
+        previous: "Previous",
+        next: "Next",
+        pagination: "Tutorial pagination",
+      }
+    : {
+        cta: "下载",
+        lang: "English",
+        back: "← 返回教程列表",
+        previous: "上一篇",
+        next: "下一篇",
+        pagination: "教程翻页",
+      },
+);
+
+const home = computed(() => (isEn.value ? "/en/bm/" : "/bm/"));
+const guideHome = computed(() =>
+  isEn.value ? "/en/bm/guide/" : "/bm/guide/",
+);
+const languageHref = computed(() =>
+  isEn.value
+    ? route.path.replace(/^\/en(?=\/bm\/guide(?:\/|$))/, "")
+    : `/en${route.path}`,
+);
+const navLinks = computed(() =>
+  isEn.value
+    ? [
+        { text: "Home", href: "/en/bm/" },
+        { text: "Platforms", href: "/en/bm/#platforms" },
+        { text: "Tutorials", href: "/en/bm/guide/" },
+        { text: "Shortcuts", href: "/en/bm/#shortcuts" },
+        {
+          text: "Source",
+          href: "https://github.com/bedrock-dev/BedrockMap",
+          external: true,
+        },
+      ]
+    : [
+        { text: "主页", href: "/bm/" },
+        { text: "平台", href: "/bm/#platforms" },
+        { text: "教程列表", href: "/bm/guide/" },
+        { text: "快捷键", href: "/bm/#shortcuts" },
+        {
+          text: "源码",
+          href: "https://github.com/bedrock-dev/BedrockMap",
+          external: true,
+        },
+      ],
+);
 </script>
 
 <template>
   <div class="bm">
-    <BmNav :links="navLinks" />
+    <BmNav
+      :links="navLinks"
+      :cta="t.cta"
+      :lang-link="{ text: t.lang, href: languageHref }"
+      :home="home"
+    />
 
     <article class="bm-article">
       <header class="bm-article-toolbar">
-        <a class="bm-back" href="/bm/guide/">← 返回教程列表</a>
+        <a class="bm-back" :href="guideHome">{{ t.back }}</a>
       </header>
 
       <div class="vp-doc">
         <Content />
       </div>
 
-      <nav class="bm-pager" aria-label="Tutorial pagination">
+      <nav class="bm-pager" :aria-label="t.pagination">
         <a v-if="prev" :href="prev.link">
-          <span>上一篇</span>
+          <span>{{ t.previous }}</span>
           <strong>{{ prev.text }}</strong>
         </a>
         <a v-if="next" class="bm-next" :href="next.link">
-          <span>下一篇</span>
+          <span>{{ t.next }}</span>
           <strong>{{ next.text }}</strong>
         </a>
       </nav>

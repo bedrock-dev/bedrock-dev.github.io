@@ -24,6 +24,7 @@ const t = computed(() =>
         mouse: "Mouse",
         keyboard: "Keyboard",
         download: "Download latest",
+        guide: "Read tutorials",
         web: "Web version",
         source: "View source",
         feedback: "Report an issue",
@@ -59,6 +60,7 @@ const t = computed(() =>
         mouse: "鼠标",
         keyboard: "键盘",
         download: "下载最新版",
+        guide: "阅读教程",
         web: "网页版",
         source: "查看源码",
         feedback: "反馈问题",
@@ -107,6 +109,7 @@ const navLinks = computed(() =>
   isEn.value
     ? [
         { text: "Platforms", href: "#platforms" },
+        { text: "Tutorials", href: "/en/bm/guide/" },
         { text: "Capabilities", href: "#features" },
         { text: "Shortcuts", href: "#shortcuts" },
         { text: "About", href: "#about" },
@@ -114,6 +117,7 @@ const navLinks = computed(() =>
       ]
     : [
         { text: "平台", href: "#platforms" },
+        { text: "教程", href: "/bm/guide/" },
         { text: "功能", href: "#features" },
         { text: "快捷键", href: "#shortcuts" },
         { text: "关于", href: "#about" },
@@ -148,6 +152,11 @@ const navLinks = computed(() =>
             >
               {{ t.download }} <span aria-hidden="true">↗</span>
             </a>
+            <a
+              class="bm-btn bm-btn-ghost"
+              :href="isEn ? '/en/bm/guide/' : '/bm/guide/'"
+              >{{ t.guide }}</a
+            >
             <a
               class="bm-btn bm-btn-ghost"
               href="/bm/web/"

@@ -12,7 +12,14 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@braintree/sanitize-url": "7.0.4",
+    "cytoscape": "3.29.3",
+    "cytoscape-cose-bilkent": "4.1.0",
+    "dayjs": "1.11.13",
+    "debug": "4.4.1",
+    "mermaid": "11.17.2",
     "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17",
     "vue": "^3.5.13"
   }
 }
