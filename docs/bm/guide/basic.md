@@ -18,9 +18,14 @@ flowchart TD
     source["选择文件夹、mcworld 或扫描到的世界"]
     existing{"是否已经打开该世界？"}
     reuse["切回已有会话"]
+    archive{"来源是 mcworld？"}
+    extract["解压到软件内部"]
     editable{"能否原地编辑？"}
     direct["打开原世界"]
-    copy["复制或解压到软件内部"]
+    picked{"是否通过文件选择器选择的文件夹？"}
+    ask{"是否复制到软件内部？"}
+    copy["复制到软件内部"]
+    deny["提示需要权限，不打开"]
     session["创建独立会话"]
     work["查看 / 编辑"]
     dirty["修改进入内存并标记未保存"]
@@ -30,10 +35,16 @@ flowchart TD
 
     source --> existing
     existing -->|"是"| reuse
-    existing -->|"否"| editable
+    existing -->|"否"| archive
+    archive -->|"是"| extract
+    archive -->|"否"| editable
     editable -->|"能"| direct
-    editable -->|"不能，或来源是 mcworld"| copy
+    editable -->|"不能"| picked
+    picked -->|"是"| ask
+    picked -->|"否"| deny
+    ask -->|"是"| copy
     direct --> session
+    extract --> session
     copy --> session
     reuse --> work
     session --> work
@@ -45,7 +56,13 @@ flowchart TD
 
 ### 1.1 直接打开世界文件夹
 
-世界目录必须同时包含 `level.dat` 和 `db/`文件夹。在欢迎页选择 **打开世界文件夹**，普通可写目录会直接原地打开，保存时写回该目录。PC 端还可以直接把目录拖进窗口。
+世界目录必须同时包含 `level.dat` 和 `db/`文件夹。在欢迎页选择 **打开世界文件夹**，能访问的目录会直接原地打开，保存时写回该目录。PC 端还可以直接把目录拖进窗口。
+
+Android 上如果选中的文件夹无法原地打开，软件会询问是否复制到软件内部。选择复制后会打开内部副本，修改只保存在副本中。常见于以下情况：
+
+- 没有授予 **所有文件访问** 权限。
+- 文件夹来自网盘、第三方文件管理器等非系统存储的来源。
+- 文件夹位于 `Android/data`，但 Shizuku 未授权或未运行。
 
 ### 1.2 通过 mcworld 打开
 
@@ -53,21 +70,52 @@ flowchart TD
 
 ### 1.3 使用自动扫描结果
 
-欢迎页会扫描软件内部世界、Minecraft 正式版和预览版、网易版、Android 世界目录、启用后的 [LeviLauncher](https://github.com/LiteLDev/LeviLauncher) 路径，以及设置中手动添加的世界来源（可能有遗漏）。**最近的世界**展示了成功打开过的路径的历史；**所有世界**是当前扫描结果，支持按照来源筛选。
+欢迎页会扫描内置的世界来源和设置中手动添加的文件夹（可能有遗漏）。**最近的世界**展示了成功打开过的路径的历史；**所有世界**是当前扫描结果，支持按照来源筛选。来源按存储结构分类，正式版和预览版不再分开：
+
+| 来源     | PC                                                                 | Android                                                       |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
+| 新版     | GDK 版的 `Minecraft Bedrock` 和 `Minecraft Bedrock Preview` 用户目录 | Minecraft 应用内部存储和 `Android/data/com.mojang.minecraftpe` |
+| 旧版     | UWP 版的正式版和预览版 `LocalState` 目录                           | 共享存储中的 `games/com.mojang/minecraftWorlds`               |
+| 网易版   | `MinecraftPC_Netease_PB`                                           | 暂不自动扫描，可手动添加                                      |
+| Levi     | 启用后的 [LeviLauncher](https://github.com/LiteLDev/LeviLauncher) 实例 | 暂不支持                                                      |
+| 软件内部 | 软件内部世界                                                       | 软件内部世界                                                  |
+| 其他     | 设置中手动添加的文件夹                                             | 设置中手动添加的文件夹                                        |
+
+手动添加的文件夹应当是**包含多个世界的上级目录**，比如 `minecraftWorlds`。PC 在设置的世界来源中通过 **添加文件夹** 选择；Android 需要输入绝对路径，输入框已预填共享存储根目录，比如网易版渠道服可以填写 `/storage/emulated/0/Android/data/<包名>/files/games/com.mojang/minecraftWorlds`。添加或删除后会立即重新扫描，不需要重启。
 
 ### 1.4 原地编辑和副本编辑
 
-在某些情况下BedrocMap无法原地编辑存档，只能通过先导入到软件内部再导出的方式实现编辑操作，下表展示了不同情况下的行为。
+BedrockMap 会尽量原地编辑世界，只有归档文件，以及用户确认复制的文件夹，才会使用软件内部副本。下表展示了不同情况下的行为。
 
-| 情况                                   | 编辑对象         | 是否回写原始来源       |
-| -------------------------------------- | ---------------- | ---------------------- |
-| 可写的 PC 世界文件夹                   | 原目录           | 是                     |
-| Android 全局共享存储中的可写世界文件夹 | 原目录           | 是（需要授予对应权限） |
-| `.mcworld` 或`.zip`归档文件            | 软件内部解压副本 | 否                     |
-| 通过 Shizuku 打开的 Android 世界       | 软件内部复制副本 | 否                     |
-| 其他无法安全原地读写的目录             | 软件内部复制副本 | 否                     |
+| 情况                                               | 编辑对象         | 是否回写原始来源 |
+| -------------------------------------------------- | ---------------- | ---------------- |
+| PC 世界文件夹                                      | 原目录           | 是               |
+| Android 共享存储中的世界文件夹                     | 原目录           | 是（需要所有文件访问权限） |
+| Android `Android/data` 中的世界（如 Minecraft 外部存储） | 原目录           | 是（需要 Shizuku） |
+| Android `/data/data` 中的世界（如 Minecraft 应用内部存储） | 原目录           | 是（需要以 root 启动的 Shizuku） |
+| `.mcworld` 或`.zip`归档文件                        | 软件内部解压副本 | 否               |
+| 无法原地打开、确认复制的文件夹                     | 软件内部复制副本 | 否               |
 
 内部副本是创建时的快照，不会和原始目录或压缩包保持同步。世界来源显示为 **软件内部** 时，修改只会保存在该副本中。
+
+### 1.5 Android 存储权限
+
+Android 上不同位置的世界需要不同的权限，可在 **工具 → 权限管理** 中申请：
+
+| 位置                       | Android 10 及以下 | Android 11 及以上        |
+| -------------------------- | ----------------- | ------------------------ |
+| 共享存储（如 `games/`、`Download/`） | 存储权限          | 所有文件访问             |
+| `Android/data`             | 存储权限          | Shizuku                  |
+| `/data/data`               | 以 root 启动的 Shizuku | 以 root 启动的 Shizuku |
+
+从世界列表或最近的世界打开时，如果缺少所需权限，软件只会提示需要权限，不会复制世界。
+
+:::info
+BedrockMap 不再单独支持 root 授权。已 root 的设备请安装 Shizuku 并以 root 方式启动，即可访问 `/data/data` 中的世界。
+:::
+:::warning
+通过 Shizuku 原地编辑时，同样需要先关闭 Minecraft。世界被占用时会打开失败。
+:::
 
 ## 2. 大地图基本操作
 
