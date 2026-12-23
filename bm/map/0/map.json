@@ -1,0 +1,17 @@
+{
+    "dimension": 0,
+    "height": 85577,
+    "layer": 0,
+    "maxZoom": 8,
+    "minZoom": 0,
+    "originX": -11969.903591925877,
+    "originY": -4480.228565597966,
+    "pixelsPerBlock": 8,
+    "projection": "oblique",
+    "projectionScale": 0.3535533905932738,
+    "referenceY": 64,
+    "tileSize": 1024,
+    "url": "tiles/{z}/{x}/{y}.png",
+    "version": 1,
+    "width": 166810
+}
